@@ -1,0 +1,11 @@
+node_modules/
+data/
+*.db
+*.db-wal
+*.db-shm
+*.zip
+*.log
+_pwcheck.js
+.env
+.DS_Store
+Thumbs.db

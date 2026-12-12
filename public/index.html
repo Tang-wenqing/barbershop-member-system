@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>鹿攸造型</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="logo">💈 鹿攸造型</div>
+  <div class="topbar-right">
+    <span class="current-user" id="currentUser"></span>
+    <button class="btn btn-ghost" id="logoutBtn">退出</button>
+  </div>
+</header>
+
+<nav class="tabs">
+  <button class="tab active" data-tab="consume">消费扣费</button>
+  <button class="tab" data-tab="walkin">散客收银</button>
+  <button class="tab" data-tab="members">会员管理</button>
+  <button class="tab" data-tab="orders">流水记录</button>
+  <button class="tab" data-tab="commission">员工提成</button>
+</nav>
+
+<main class="container">
+
+  <!-- ========== 消费扣费 ========== -->
+  <section class="tab-panel active" id="panel-consume">
+    <div class="card">
+      <h2 class="card-title">1. 查找会员</h2>
+      <div class="search-row">
+        <input id="searchInput" class="input" type="tel" placeholder="姓名 / 手机号 / 拼音（如 zhangwei 或 zw）" autocomplete="off">
+        <button class="btn btn-primary" id="searchBtn">查找</button>
+      </div>
+      <div class="result-list" id="searchResult"></div>
+    </div>
+
+    <div class="card" id="memberCard" style="display:none;">
+      <h2 class="card-title">2. 会员信息</h2>
+      <div class="member-info">
+        <div class="member-row"><span class="label">姓名</span><span class="value" id="mName">-</span></div>
+        <div class="member-row"><span class="label">手机号</span><span class="value" id="mPhone">-</span></div>
+        <div class="member-row"><span class="label" id="mBalanceLabel">当前余额</span><span class="value balance" id="mBalance">0.00 元</span></div>
+        <div class="member-row" style="display:block;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <span class="label">消费记录</span>
+            <button class="btn btn-ghost btn-sm" id="memberHistoryBtn">全部记录</button>
+          </div>
+          <div id="mRecent" style="font-size:15px;color:#555;line-height:1.9;">—</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" id="consumeCard" style="display:none;">
+      <h2 class="card-title">3. 选择项目并扣费</h2>
+      <div class="form-item">
+        <label>服务项目</label>
+        <select id="serviceSelect" class="input"><option value="">请选择项目</option></select>
+        <p class="tip" id="pickCustomTip" style="margin:8px 0 0;">
+          <a href="javascript:;" id="pickCustomBtn" style="color:#4c6ef5;text-decoration:none;">没有这个项目？点这里手动输入金额</a>
+        </p>
+      </div>
+
+      <!-- 特殊会员：显示套餐 + 剩余次数 -->
+      <div class="price-row" id="pkgRow" style="display:none;">
+        <span>套餐扣费</span>
+        <span class="price-value" id="pkgInfo">-</span>
+      </div>
+
+      <div class="price-row" id="priceRow">
+        <span>本项目价格</span>
+        <span class="price-value" id="servicePrice">0.00 元</span>
+      </div>
+      <div class="form-item" id="customAmountItem" style="display:none;">
+        <label>自定义金额（元）</label>
+        <input id="customAmount" class="input" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="例如 38.5">
+      </div>
+
+      <div class="form-item">
+        <label>服务员工 <span class="req">*</span></label>
+        <select id="employeeSelect" class="input"></select>
+      </div>
+      <div class="form-item">
+        <label>助理（可选）</label>
+        <select id="helperSelect" class="input"><option value="">无</option></select>
+      </div>
+
+      <div class="price-row comm-row" id="commRow">
+        <span>本单提成</span>
+        <span class="price-value" id="commInfo">-</span>
+      </div>
+
+      <button class="btn btn-primary btn-block btn-lg" id="consumeBtn" disabled>确认扣费</button>
+    </div>
+  </section>
+
+  <!-- ========== 散客收银 ========== -->
+  <section class="tab-panel" id="panel-walkin">
+    <div class="card">
+      <h2 class="card-title">散客收银</h2>
+
+      <div class="form-item">
+        <label>服务项目</label>
+        <select id="walkinService" class="input">
+          <option value="xijianchui" data-price="2500">剪发（洗剪吹）25 元</option>
+          <option value="xichui" data-price="1500">洗吹 15 元</option>
+          <option value="custom" data-price="0">其他 / 手动输入金额</option>
+        </select>
+      </div>
+
+      <div class="price-row">
+        <span>应收金额</span>
+        <span class="price-value" id="walkinPrice">25.00 元</span>
+      </div>
+
+      <div class="form-item" id="walkinAmountItem" style="display:none;">
+        <label>金额（元）</label>
+        <input id="walkinAmount" class="input" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="例如 128">
+      </div>
+
+      <div class="form-item">
+        <label>支付方式</label>
+        <div class="pay-methods" id="payMethods">
+          <button type="button" class="pay-btn active" data-pay="wechat">微信</button>
+          <button type="button" class="pay-btn" data-pay="alipay">支付宝</button>
+          <button type="button" class="pay-btn" data-pay="douyin">抖音</button>
+          <button type="button" class="pay-btn" data-pay="meituan">美团</button>
+          <button type="button" class="pay-btn" data-pay="cash">现金</button>
+        </div>
+      </div>
+
+      <div class="form-item">
+        <label>服务员工 <span class="req">*</span></label>
+        <select id="walkinEmployee" class="input"></select>
+      </div>
+      <div class="form-item">
+        <label>助理（可选）</label>
+        <select id="walkinHelper" class="input"><option value="">无</option></select>
+      </div>
+
+      <div class="price-row comm-row">
+        <span>本单提成</span>
+        <span class="price-value" id="walkinComm">-</span>
+      </div>
+
+      <button class="btn btn-primary btn-block btn-lg" id="walkinBtn">确认收款</button>
+      <p class="tip" style="margin-top:12px;">散客不走会员卡，收到的钱会计入「今日消费」和员工提成。</p>
+    </div>
+
+    <div class="card">
+      <h2 class="card-title">今日散客流水</h2>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>时间</th><th>项目</th><th>金额</th><th>支付方式</th>
+              <th>服务员工</th><th>提成</th><th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="walkinTbody"></tbody>
+        </table>
+      </div>
+      <div class="summary-line" id="walkinTotal">今日散客：0 笔 · 0.00 元</div>
+    </div>
+  </section>
+
+  <!-- ========== 会员管理 ========== -->
+  <section class="tab-panel" id="panel-members">
+    <div class="card">
+      <h2 class="card-title">新增会员</h2>
+      <div class="form-item">
+        <label>姓名</label>
+        <input id="addName" class="input" type="text" placeholder="请输入姓名">
+      </div>
+      <div class="form-item">
+        <label>手机号</label>
+        <input id="addPhone" class="input" type="tel" placeholder="请输入 11 位手机号">
+      </div>
+      <div class="form-item">
+        <label>开卡余额（元，0 表示不开卡；特殊会员此栏无效）</label>
+        <input id="addBalance" class="input" type="number" min="0" step="0.01" placeholder="例如 200">
+      </div>
+      <div class="form-item">
+        <label>收款方式（开卡 / 办卡收的钱记到哪个渠道）</label>
+        <select id="addPayMethod" class="input">
+          <option value="wechat">微信</option>
+          <option value="alipay">支付宝</option>
+          <option value="douyin">抖音</option>
+          <option value="meituan">美团</option>
+          <option value="cash">现金</option>
+        </select>
+      </div>
+      <div class="form-item">
+        <label>办卡员工（特殊会员办卡时选，按售卡比例拿提成）</label>
+        <select id="addSeller" class="input"><option value="">不选（不提成）</option></select>
+      </div>
+      <button class="btn btn-primary btn-block" id="addMemberBtn">保存会员</button>
+      <p class="tip" style="margin-top:12px;">
+        点「保存会员」后会先问：是否为特殊会员？<br>
+        · 普通会员：按余额扣费，做法和以前一样<br>
+        · 特殊会员：套餐次卡（理发 100 元 6 次 / 洗发 100 元 10 次），余额固定 0，按次扣减
+      </p>
+    </div>
+
+    <div class="card">
+      <h2 class="card-title">批量导入老会员</h2>
+      <p class="tip">
+        每行一个会员，可自动识别「姓名 / 手机号 / 余额」的顺序。<br>
+        分隔符支持：逗号、中文逗号、Tab、竖线、分号、空格。<br>
+        示例：<br>
+        张三,13800138000,200<br>
+        李四 13900139000 0
+      </p>
+      <textarea id="importText" class="input textarea" rows="8" placeholder="张三,13800138000,200&#10;李四,13900139000,0"></textarea>
+      <div class="form-item" style="margin-top:16px;">
+        <label>重复手机号的处理方式</label>
+        <select id="importMode" class="input">
+          <option value="skip">跳过（保留已有会员，不动）</option>
+          <option value="update">更新（用新数据的姓名和余额覆盖）</option>
+          <option value="add">累加（新余额累加到已有余额上）</option>
+        </select>
+      </div>
+      <button class="btn btn-primary btn-block" id="importBtn">开始导入</button>
+      <div class="import-result" id="importResult"></div>
+    </div>
+
+    <div class="card">
+      <h2 class="card-title">会员列表</h2>
+      <div class="search-row">
+        <input id="memberSearch" class="input" type="text" placeholder="姓名 / 手机号 / 拼音">
+        <button class="btn btn-primary" id="memberSearchBtn">搜索</button>
+        <button class="btn btn-ghost" id="memberRefreshBtn">刷新</button>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>姓名</th><th>手机号</th><th>余额</th><th>套餐/次数</th><th>开卡时间</th>
+              <th>充值</th><th>编辑</th><th>删除</th>
+            </tr>
+          </thead>
+          <tbody id="memberTbody"></tbody>
+        </table>
+      </div>
+      <div class="pager">
+        <button class="btn btn-ghost" id="memberPrevPage">上一页</button>
+        <span class="page-info" id="memberPageInfo">第 1 / 1 页</span>
+        <button class="btn btn-ghost" id="memberNextPage">下一页</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 流水记录 ========== -->
+  <section class="tab-panel" id="panel-orders">
+    <div class="card">
+      <h2 class="card-title">业绩查询</h2>
+      <div class="search-row">
+        <select id="bizMonth" class="input"></select>
+        <input id="bizFrom" class="input" type="date">
+        <input id="bizTo" class="input" type="date">
+        <button class="btn btn-primary" id="bizQueryBtn">查业绩</button>
+      </div>
+      <p class="tip" style="margin-top:10px;">
+        选月份 = 直接看整月；或者填「从几号到几号」再点查业绩。<br>
+        <b>实收业绩</b> = 办卡 / 续卡 / 充值的钱 + 散客收款，按微信、支付宝、抖音、美团、现金分开统计。<br>
+        <b>消耗业绩</b> = 会员卡已用次数折算 + 储值扣费；<b>业绩合计</b> = 实收 + 消耗。
+      </p>
+      <div id="bizResult"></div>
+    </div>
+
+    <div class="card">
+      <div class="summary-row">
+        <div class="summary-item"><span class="s-label">今日消费</span><span class="s-value" id="sumConsume">0.00 元</span><span class="s-sub" id="sumConsumeSub"></span></div>
+        <div class="summary-item"><span class="s-label">今日充值</span><span class="s-value" id="sumRecharge">0.00 元</span></div>
+        <div class="summary-item"><span class="s-label">消费笔数</span><span class="s-value" id="sumCount">0 笔</span></div>
+        <div class="summary-item"><span class="s-label">今日提成</span><span class="s-value" id="sumCommission">0.00 元</span></div>
+        <div class="summary-item"><span class="s-label">会员总余额</span><span class="s-value" id="sumBalance">0.00 元</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="search-row">
+        <input id="orderSearch" class="input" type="text" placeholder="按姓名或手机号搜索流水">
+        <button class="btn btn-primary" id="orderSearchBtn">搜索</button>
+        <button class="btn btn-ghost" id="orderRefreshBtn">刷新</button>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>时间</th><th>姓名</th><th>手机号</th>
+              <th>项目</th><th>类型</th><th>金额</th><th>余额</th><th>员工 / 提成</th><th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="orderTbody"></tbody>
+        </table>
+      </div>
+      <div class="pager">
+        <button class="btn btn-ghost" id="prevPage">上一页</button>
+        <span class="page-info" id="pageInfo">第 1 / 1 页</span>
+        <button class="btn btn-ghost" id="nextPage">下一页</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 员工提成 ========== -->
+  <section class="tab-panel" id="panel-commission">
+    <div class="card">
+      <h2 class="card-title">员工提成统计</h2>
+      <div class="search-row">
+        <input id="commFrom" class="input" type="date">
+        <input id="commTo" class="input" type="date">
+        <button class="btn btn-primary" id="commQueryBtn">查询</button>
+        <button class="btn btn-ghost" id="commExportBtn">导出 CSV</button>
+      </div>
+      <div class="summary-row" id="commStaffCards" style="margin-top:16px;"></div>
+      <div class="summary-line" id="commTotals"></div>
+    </div>
+
+    <div class="card">
+      <h2 class="card-title">提成明细</h2>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>时间</th><th>来源</th><th>顾客</th><th>项目</th><th>金额</th>
+              <th>主做</th><th>主做提成</th><th>助理</th><th>助理提成</th><th>售卡</th><th>售卡提成</th>
+            </tr>
+          </thead>
+          <tbody id="commTbody"></tbody>
+        </table>
+      </div>
+      <div class="summary-line" id="commTip"></div>
+    </div>
+
+    <div class="card">
+      <h2 class="card-title">员工管理（提成比例可改）</h2>
+      <div class="emp-add">
+        <input id="empName" class="input" type="text" placeholder="员工姓名">
+        <input id="empPrimary" class="input" type="number" min="0" max="100" step="0.5" value="40" placeholder="主做 %">
+        <input id="empHelper" class="input" type="number" min="0" max="100" step="0.5" value="10" placeholder="助理 %">
+        <input id="empSales" class="input" type="number" min="0" max="100" step="0.5" value="5" placeholder="售卡 %">
+        <button class="btn btn-primary" id="empAddBtn">添加</button>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>姓名</th><th>主做比例</th><th>助理比例</th><th>售卡比例</th><th>状态</th><th>历史单数</th><th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="empTbody"></tbody>
+        </table>
+      </div>
+      <p class="tip" style="margin-top:12px;">
+        提成按收款当时的比例算，之后改比例不会影响已经结算过的历史记录。<br>
+        改员工名字，历史流水上的名字会一起改，统计不会出现两个名字。
+      </p>
+    </div>
+  </section>
+
+</main>
+
+<div class="modal-mask" id="modalMask">
+  <div class="modal">
+    <div class="modal-header" id="modalTitle">提示</div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" id="modalCancel">取消</button>
+      <button class="btn btn-primary" id="modalOk">确定</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="js/app.js"></script>
+</body>
+</html>
